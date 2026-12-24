@@ -1,0 +1,21 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { humanFlow, antFlow, antAdvantagePct } from '../web/js/model.js';
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const data = JSON.parse(fs.readFileSync(path.join(root, 'web/data/study.json'), 'utf8'));
+
+test('humanFlow peaks at 1.0 when rho=0.5', () => assert.equal(humanFlow(0.5), 1));
+test('humanFlow collapses to 0 at rho=1.0', () => assert.equal(humanFlow(1.0), 0));
+test('humanFlow is 0 at empty road', () => assert.equal(humanFlow(0), 0));
+test('antFlow is 0 at empty trail', () => assert.equal(antFlow(0), 0));
+test('antFlow stays >0.95 at rho=0.85', () => assert.ok(antFlow(0.85) > 0.95));
+test('antFlow stays 1.0 at rho=1.0', () => assert.ok(Math.abs(antFlow(1.0) - 1.0) < 1e-9));
+test('human flow symmetric around 0.5', () => assert.ok(Math.abs(humanFlow(0.2) - humanFlow(0.8)) < 1e-9));
+test('ant flow monotonically increasing', () => assert.ok(antFlow(0.9) > antFlow(0.5) && antFlow(0.5) > antFlow(0.2)));
+test('ants beat humans at 85% density', () => assert.ok(antFlow(0.85) > humanFlow(0.85)));
+test('human flow collapses steeply from 0.5 to 0.9', () => assert.ok(humanFlow(0.9) < 0.4));
+test('advantage grows strongly above 0.7', () => assert.ok(antAdvantagePct(0.85) > 50));
+test('dataset has 7 densities', () => assert.equal(data.densities.length, 7));

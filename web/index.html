@@ -1,0 +1,60 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Why Ants Never Get Stuck in Traffic</title>
+<meta name="description" content="Pack humans bumper-to-bumper and a highway collapses into gridlock. Pack ants to 80% density — why does flow stay flat?">
+<meta property="og:title" content="Why Ants Never Get Stuck in Traffic">
+<meta property="og:description" content="Pack humans bumper-to-bumper and a highway collapses into gridlock. Pack ants to 80% density — why does flow stay flat?">
+<meta property="og:image" content="og-card.png">
+<link rel="stylesheet" href="css/site.css">
+</head><body>
+<header class="mast"><div class="in"></div></header>
+<main class="wrap">
+<section class="hero">
+  <div class="kicker">Tier 3 Audit · #415 · Wild animal, insect &amp; biomechanical engineering · MargaGrid · GLOBAL · BR · IN · DE</div>
+  <h1>Pack humans bumper-to-bumper and a highway collapses into gridlock. Pack ants to 80% density — why does flow stay flat?</h1>
+  <p class="thesis" id="thesis">Computing baseline from open parameters…</p>
+</section>
+<div class="kpis" id="kpis"></div>
+<div class="card panel" style="margin:16px 0">
+  <h3>Normalized traffic flow vs. lane occupancy (0% → 100%)</h3>
+  <div id="chart"></div>
+  <p class="small" style="margin:8px 0 0;color:var(--muted)" id="chart-note">Selfish human braking creates phantom jams above ~40–50% occupancy; ants optimize colony throughput.</p>
+</div>
+<div class="card panel" style="margin:16px 0">
+  <div class="sec-h"><h3 style="margin:0">Throughput comparison across lane densities</h3><a class="small" href="calculator.html">Open interactive lab →</a></div>
+  <div class="tbl"><table id="tbl"></table></div>
+</div>
+<div class="grid g2" style="margin:16px 0">
+  <div class="callout teal" style="margin:0;max-width:none">
+    <div class="kicker" style="margin-bottom:8px">Ponder &amp; Commentate</div>
+    <p>Humans drive with egos, blind brake lights, and zero reward for helping the car three spaces back. Ants have no ego, negligible momentum, and a pheromone network wired for colony speed.</p><p>Once crowding passes ~40%, human flow plunges off a cliff; ants quietly adjust spacing and avoid stop-and-go waves altogether.</p>
+  </div>
+  <div class="callout" style="margin:0;max-width:none">
+    <div class="kicker" style="margin-bottom:8px;color:#8a6115">Make It Useful · Rule of Thumb</div>
+    <ul style='margin:0;padding-left:18px'><li>Autonomous platoon design borrows straight from ants: smooth spacing &amp; tiny reaction delay double peak freeway flow.</li><li>As a human driver, leaving a generous buffer and coasting instead of stabbing the brakes dissolves phantom jams behind you.</li></ul>
+  </div>
+</div>
+</main>
+<footer><div class="in"></div></footer>
+<script type="module">
+import { COL, fmt, svg, text, scale, nice, ticks, hover, clear, renderChrome } from './js/kit.js';
+import { humanFlow, antFlow } from './js/model.js';
+renderChrome({"brandMain": "q(ρ)", "brandSub": "Cooperative Flow vs. Cars", "repo": "https://github.com/sanh2o/ant-colony-highway-zero-jam-physics", "tabs": [["home", "index.html", "Overview"], ["calc", "calculator.html", "Calculator"], ["meth", "methods.html", "Methods"]], "active": "home", "footerHtml": "<span>Open-data &amp; first-principles audit</span><span>MIT License</span>"});
+const data = await (await fetch('./data/study.json')).json();
+const rows = data.densities.map(r => ({ r, h: humanFlow(r), a: antFlow(r) }));
+const r85 = rows.find(x => x.r === 0.85);
+document.getElementById('thesis').innerHTML = `At <strong>85% lane occupancy</strong>, human highways collapse to <strong>${fmt.pct(r85.h, 0)}</strong> of peak flow — while cooperative ant trails still hum along at <strong>${fmt.pct(r85.a, 0)}</strong>!`;
+document.getElementById('kpis').innerHTML = `<div class="kpi good"><b>100%</b><span>Human peak @ 50% occ.</span></div><div class="kpi bad"><b>${fmt.pct(r85.h, 0)}</b><span>Human flow @ 85% occ.</span></div><div class="kpi good"><b>${fmt.pct(r85.a, 0)}</b><span>Ant flow @ 85% occ.</span></div><div class="kpi"><b>${fmt.n(r85.a / r85.h, 1)}×</b><span>Ant edge @ 85% occ.</span></div>`;
+const W = 680, H = 220, sx = scale(0, 1, 56, W - 26), sy = scale(0, 1.05, 182, 22);
+const g = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'chart' }, document.getElementById('chart'));
+[0, 0.25, 0.5, 0.75, 1].forEach(v => { svg('line', { x1: 56, x2: W - 26, y1: sy(v), y2: sy(v), stroke: COL.line, 'stroke-dasharray': '2,3' }, g); text(g, 48, sy(v) + 4, `${Math.round(v * 100)}%`, { 'text-anchor': 'end', 'font-size': 10 }); });
+const pa = [], ph = []; for (let x = 0; x <= 1.001; x += 0.02) { pa.push(`${x === 0 ? 'M' : 'L'}${sx(x)},${sy(antFlow(x))}`); ph.push(`${x === 0 ? 'M' : 'L'}${sx(x)},${sy(humanFlow(x))}`); }
+svg('path', { d: pa.join(' '), fill: 'none', stroke: COL.sage, 'stroke-width': 2.5 }, g);
+svg('path', { d: ph.join(' '), fill: 'none', stroke: COL.terra, 'stroke-width': 2.5, 'stroke-dasharray': '5,3' }, g);
+text(g, sx(0.8), sy(antFlow(0.8)) - 8, 'Ant trail plateau', { fill: COL.sage, 'font-size': 10.5 });
+text(g, sx(0.8), sy(humanFlow(0.8)) + 16, 'Human highway collapse', { fill: COL.terra, 'font-size': 10.5 });
+[0, 0.25, 0.5, 0.75, 1].forEach(x => text(g, sx(x), 202, `${Math.round(x * 100)}%`, { 'text-anchor': 'middle', 'font-size': 10 }));
+document.getElementById('tbl').innerHTML = `<thead><tr><th>Occupancy</th><th class="n">Human Flow</th><th class="n">Ant Flow</th><th class="n">Ratio (Ant/Human)</th></tr></thead><tbody>` + rows.map(r => `<tr><td>${Math.round(r.r * 100)}%</td><td class="n">${fmt.pct(r.h, 1)}</td><td class="n">${fmt.pct(r.a, 1)}</td><td class="n">${fmt.n(r.a / r.h, 2)}×</td></tr>`).join('') + `</tbody>`;
+</script>
+</body></html>
